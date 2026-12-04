@@ -1,0 +1,36 @@
+
+name: Import FotMob Android Project
+
+on:
+  workflow_dispatch:
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate and extract ZIP
+        run: |
+          ZIP=$(find . -maxdepth 2 -iname "Worldwide_Goal_Margin_Analyzer_FotMob_Import_Android.zip" | head -n 1)
+
+          if [ -z "$ZIP" ]; then
+            echo "ERROR: ZIP file not found"
+            exit 1
+          fi
+
+          mkdir -p android-project
+          unzip -o "$ZIP" -d android-project
+
+      - name: Show extracted files
+        run: |
+          echo "Extracted project structure:"
+          find android-project -maxdepth 4 -type f | head -200
+
+      - name: Upload extracted project
+        uses: actions/upload-artifact@v4
+        with:
+          name: extracted-fotmob-android-project
+          path: android-project/
